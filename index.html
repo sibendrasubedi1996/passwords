@@ -1,0 +1,1434 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2775.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Password Organizer&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background-color: #f4f6f9;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: #0f172a;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>-webkit-tap-highlight-color: transparent;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.no-scrollbar::-webkit-scrollbar { display: none; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="pb-16"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ==================== 0. LOADING, LOGIN &amp; CREATE ACCOUNT SCREEN ==================== --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="authView" class="min-h-screen flex flex-col justify-center px-4 py-8 max-w-md mx-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-sm space-y-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="inline-flex items-center justify-center w-13 h-13 rounded-2xl bg-slate-900 text-white font-extrabold text-2xl shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>🔐</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h1 class="text-2xl font-extrabold tracking-tight text-slate-900 mt-3"&gt;Password Organizer&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;p class="text-xs text-slate-500 mt-1"&gt;Sign in or create an account to sync your private passwords across devices.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="authStatusMsg" class="text-center text-xs font-semibold text-slate-500"&gt;Checking login status...&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="authFormsContainer" class="hidden space-y-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Sign In / Create Account Switcher --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" id="tabSignInBtn" onclick="switchAuthTab('signin')" class="py-1.5 text-xs font-extrabold rounded-lg bg-white text-slate-900 shadow-xs transition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Sign In</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" id="tabSignUpBtn" onclick="switchAuthTab('signup')" class="py-1.5 text-xs font-extrabold rounded-lg text-slate-500 hover:text-slate-800 transition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Create Account</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Email / Password Form --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;form id="emailAuthForm" onsubmit="handleEmailAuth(event)" class="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div id="authNameWrapper" class="hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Full Name&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="text" id="authFullName" placeholder="e.g. Sibendra Subedi" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Email Address&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="email" id="authEmailInput" required placeholder="you@example.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex items-center justify-between mb-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="block text-[11px] font-semibold text-slate-600"&gt;Password&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button type="button" id="forgotPasswordBtn" onclick="handleForgotPassword()" class="text-[11px] font-semibold text-blue-600 hover:underline"&gt;Forgot password?&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="password" id="authPasswordInput" required minlength="6" placeholder="Min. 6 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="submit" id="emailAuthSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-sm shadow-xs transition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Sign In</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/form&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Divider --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="relative flex items-center justify-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="border-t border-slate-200 w-full"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="bg-white px-2.5 text-[11px] font-semibold text-slate-400 uppercase"&gt;or&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="border-t border-slate-200 w-full"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;!-- Google Login Button --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" id="googleLoginBtn" onclick="loginWithGoogle()" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 font-bold text-sm shadow-xs transition flex items-center justify-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;svg class="w-5 h-5" viewBox="0 0 24 24"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/svg&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;Continue with Google&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="authSuccessBox" class="hidden text-left bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs p-3 rounded-xl font-semibold"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="authErrorBox" class="hidden text-left bg-rose-50 border border-rose-200 text-rose-700 text-xs p-3 rounded-xl"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ==================== 1. MAIN APP SCREEN (LOGGED IN) ==================== --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="appView" class="hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Sticky Header --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="max-w-4xl mx-auto flex items-center justify-between gap-2 flex-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center font-extrabold text-sm shadow-xs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>🔐</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 leading-none"&gt;Password Organizer&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-[10px] text-slate-500 mt-0.5 truncate max-w-[180px]" id="headerUserSubtitle"&gt;Synced across devices&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center gap-1.5 flex-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;!-- Top View / Hide Toggle --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" id="globalViewBtn" onclick="toggleRevealMode()" class="border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition" title="Toggle whether credentials appear visible or hidden when opening a card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span id="globalViewIcon"&gt;👁&lt;/span&gt; &lt;span id="globalViewLabel"&gt;View&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" onclick="openImportHubModal()" class="border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>📥 Import</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" onclick="exportBackupJSON()" class="border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-lg"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Backup ⬇</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span id="syncIndicator" class="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200"&gt;Synced ✓&lt;/span&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" onclick="logoutUser()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Logout</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Main Workspace --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;main class="max-w-4xl mx-auto px-3 pt-3 space-y-3"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- Top Bar: Total Saved + Add Password --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;section class="grid grid-cols-2 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bg-slate-900 text-white rounded-xl p-3 shadow-sm flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold"&gt;Total Saved&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="statTotalCount" class="text-lg font-extrabold mt-0.5"&gt;0 Platforms&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div id="statAccountCount" class="text-[11px] font-bold text-slate-300 bg-slate-800 px-2.5 py-1 rounded-lg"&gt;0 Accounts&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="openNewPlatformModal()" class="bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white rounded-xl p-3 shadow-sm font-extrabold text-sm flex items-center justify-center gap-1.5 transition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-lg leading-none"&gt;+&lt;/span&gt; Add Password</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- Category Pills &amp; Search Bar --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;section class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center justify-between gap-2 flex-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="categoryFilterBar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shrink-0"&gt;All&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="setCategoryFilter('Banking')" data-cat="Banking" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0"&gt;Banking&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="setCategoryFilter('Social')" data-cat="Social" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0"&gt;Social&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="setCategoryFilter('Work')" data-cat="Work" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0"&gt;Work / Office&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="setCategoryFilter('Email')" data-cat="Email" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0"&gt;Email&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="setCategoryFilter('Share')" data-cat="Share" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0"&gt;Share&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="setCategoryFilter('Other')" data-cat="Other" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0"&gt;Other&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="relative flex-1 min-w-[180px] sm:max-w-xs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="text" id="searchInput" oninput="renderVault()" placeholder="Search platform, ID, note..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 pr-7 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-700 text-xs font-bold"&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- Compact Platform Cards Grid --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;section id="vaultGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"&gt;&lt;/section&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/main&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ==================== 2. PLATFORM DETAILS MODAL (CLICK CARD TO OPEN) ==================== --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="detailsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex items-center justify-between border-b border-slate-100 pb-2.5 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center gap-2 min-w-0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 id="detailsModalTitle" class="text-base font-extrabold text-slate-900 truncate"&gt;Platform&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span id="detailsModalCategory" class="text-[10px] font-bold px-2 py-0.5 rounded border shrink-0"&gt;Category&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center gap-1.5 shrink-0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" id="detailsModalEditPlatformBtn" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700 hover:bg-slate-200" title="Edit platform title, category, or note"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>✎ Platform</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" onclick="closeDetailsModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-1"&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="detailsModalAccounts" class="space-y-2.5"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="detailsModalNoteBox" class="hidden text-xs text-slate-700 bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 break-words"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex items-center justify-between pt-2 border-t border-slate-100"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" id="detailsModalAddAccBtn" class="text-xs font-bold text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>+ Add Account</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="closeDetailsModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>Done</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ==================== 3. ADD NEW PLATFORM MODAL ==================== --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="newPlatformModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-3 shadow-xl max-h-[92vh] overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex items-center justify-between border-b border-slate-100 pb-2.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3 class="text-sm font-extrabold text-slate-900"&gt;Add New Password&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="closeNewPlatformModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg"&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;form onsubmit="saveNewPlatform(event)" class="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="grid grid-cols-3 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="col-span-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Platform / Title *&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="text" id="newTitle" required placeholder="e.g. Facebook, Nabil Bank, Gmail" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Category&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;select id="newCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-slate-900"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="Banking"&gt;Banking&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="Social"&gt;Social&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="Work"&gt;Work&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="Email"&gt;Email&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="Share"&gt;Share&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;option value="Other"&gt;Other&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="text-[11px] font-bold uppercase tracking-wider text-slate-500"&gt;Accounts&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="addAccountRowToNewForm()" class="text-[11px] font-bold text-blue-600 hover:bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>+ Add Another Account</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div id="newFormAccountsContainer" class="space-y-2.5"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Extra Notes / Transaction PIN &lt;span class="text-slate-400 font-normal"&gt;(Optional)&lt;/span&gt;&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;textarea id="newNote" rows="2" placeholder="Txn PIN, 2FA hint, recovery note..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900"&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center justify-end pt-2 border-t border-slate-100 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" onclick="closeNewPlatformModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"&gt;Cancel&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800"&gt;Save&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ==================== 4. SINGLE ACCOUNT ADD / EDIT MODAL ==================== --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="singleAccountModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-5 space-y-3 shadow-xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex items-center justify-between border-b border-slate-100 pb-2.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3 id="singleAccModalTitle" class="text-sm font-extrabold text-slate-900"&gt;Edit Account&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="closeSingleAccountModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg"&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;form onsubmit="saveSingleAccount(event)" class="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="hidden" id="singleAccEntryId" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="hidden" id="singleAccIndex" /&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Account Label &lt;span class="text-slate-400 font-normal"&gt;(e.g. Personal, Office, Page)&lt;/span&gt;&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" id="singleAccLabel" placeholder="e.g. Personal" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Username / Email / ID *&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" id="singleAccUsername" required placeholder="Enter username or email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex items-center justify-between mb-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;label class="block text-[11px] font-semibold text-slate-600"&gt;Password / PIN *&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="document.getElementById('singleAccPassword').value = generateStrongStr()" class="text-[11px] font-bold text-blue-600 hover:underline"&gt;⚡ Generate Strong&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" id="singleAccPassword" required placeholder="Enter password or PIN" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold mono text-slate-900 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" id="deleteSingleAccBtn" onclick="deleteSingleAccount()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100"&gt;Delete Account&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="ml-auto flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="closeSingleAccountModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"&gt;Cancel&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800"&gt;Save&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ==================== 5. EDIT PLATFORM INFO MODAL ==================== --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="editPlatformModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-5 space-y-3 shadow-xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex items-center justify-between border-b border-slate-100 pb-2.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h3 class="text-sm font-extrabold text-slate-900"&gt;Edit Platform Details&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="closeEditPlatformModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg"&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;form onsubmit="savePlatformInfo(event)" class="space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="hidden" id="editPlatformId" /&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Platform / Title *&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" id="editPlatformTitle" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:border-slate-900" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Category&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;select id="editPlatformCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-slate-900"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Banking"&gt;Banking&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Social"&gt;Social&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Work"&gt;Work&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Email"&gt;Email&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Share"&gt;Share&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Other"&gt;Other&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Extra Notes / Transaction PIN&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;textarea id="editPlatformNote" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900"&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" onclick="deleteEntirePlatform()" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100"&gt;Delete All&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="ml-auto flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="closeEditPlatformModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"&gt;Cancel&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800"&gt;Save&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/form&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ==================== 6. MULTI-SOURCE IMPORT HUB MODAL ==================== --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="importHubModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 space-y-3 shadow-xl max-h-[92vh] overflow-y-auto"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex items-center justify-between border-b border-slate-100 pb-2.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h3 class="text-sm font-extrabold text-slate-900"&gt;Import Passwords&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p class="text-[11px] text-slate-500"&gt;Choose where you want to import your passwords from&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="closeImportHubModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg"&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="switchImportSource('notes')" id="impTabNotes" class="py-2 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>📝 Apple Notes</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="switchImportSource('csv')" id="impTabCsv" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>🌐 Browser CSV</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button type="button" onclick="switchImportSource('json')" id="impTabJson" class="py-2 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>📦 App Backup</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- SOURCE 1: APPLE NOTES / TEXT --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="impPanelNotes" class="space-y-2.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-600 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="font-bold text-slate-800"&gt;Paste copied text from Apple Notes / Keep / Text:&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="mono text-[10px] text-slate-600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Facebook - sibendra39@gmail.com : MyPass123&lt;br/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Nabil Bank | 9851133312 | 458920&lt;br/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>Gmail: sibendra@csc.edu.np / Pass@2026</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="block text-[11px] font-semibold text-slate-600 mb-1"&gt;Category for Imported Items&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;select id="importDefaultCategory" onchange="previewNotesImport()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Auto"&gt;Auto-Detect (Recommended)&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Banking"&gt;Banking&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Social"&gt;Social&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Work"&gt;Work&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Email"&gt;Email&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Share"&gt;Share&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;option value="Other"&gt;Other&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;textarea id="notesRawInput" rows="5" oninput="previewNotesImport()" placeholder="Paste your notes text here..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900"&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="importPreviewBox" class="hidden space-y-1.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="text-[11px] font-bold text-emerald-700"&gt;Detected Entries (&lt;span id="importDetectedCount"&gt;0&lt;/span&gt;):&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div id="importPreviewList" class="max-h-32 overflow-y-auto space-y-1 border border-slate-200 rounded-xl p-2 bg-slate-50 text-xs"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex justify-end gap-2 pt-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" onclick="closeImportHubModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700"&gt;Cancel&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button type="button" onclick="confirmNotesImport()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700"&gt;Import from Notes&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- SOURCE 2: BROWSER / CHROME / SAFARI / BITWARDEN CSV --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="impPanelCsv" class="hidden space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="font-bold text-slate-800"&gt;Import from Chrome, Safari, Edge, Bitwarden or 1Password&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p class="text-[11px]"&gt;Select the &lt;span class="mono font-bold"&gt;.csv&lt;/span&gt; file exported from your browser or password manager. Same-platform accounts will automatically group together.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 rounded-2xl p-5 flex flex-col items-center justify-center cursor-pointer transition text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-2xl mb-1"&gt;📄&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-xs font-extrabold text-slate-800"&gt;Click to Choose CSV File (.csv)&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-[10px] text-slate-500 mt-0.5"&gt;Supports name, url, username, password columns&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleCSVFileUpload(event)" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;!-- SOURCE 3: APP BACKUP JSON --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="impPanelJson" class="hidden space-y-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 space-y-1"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="font-bold text-slate-800"&gt;Restore from Password Organizer Backup&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p class="text-[11px]"&gt;Upload a previously downloaded &lt;span class="mono font-bold"&gt;.json&lt;/span&gt; backup file from this app to restore or merge your saved credentials.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;label class="border-2 border-dashed border-slate-300 hover:border-slate-900 bg-slate-50 rounded-2xl p-5 flex flex-col items-center justify-center cursor-pointer transition text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-2xl mb-1"&gt;📦&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-xs font-extrabold text-slate-800"&gt;Click to Choose Backup File (.json)&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="file" id="jsonFileInput" accept=".json" class="hidden" onchange="handleJSONFileUpload(event)" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- Toast Notification --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="toastMsg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>Copied!</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- ==================== FIREBASE + APP LOGIC ==================== --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>getAuth,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>GoogleAuthProvider,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>signInWithPopup,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>signInWithEmailAndPassword,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>createUserWithEmailAndPassword,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>updateProfile,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sendPasswordResetEmail,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>onAuthStateChanged,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>signOut</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const firebaseConfig = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>apiKey: "AIzaSyDco2Uy_SKHXNqEu83XRA3w-sWIkmaPHKc",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>authDomain: "password-organizer-ba6b5.firebaseapp.com",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>projectId: "password-organizer-ba6b5",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>storageBucket: "password-organizer-ba6b5.firebasestorage.app",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>messagingSenderId: "716645684634",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>appId: "1:716645684634:web:5068f2af854f7832eed623"</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const app = initializeApp(firebaseConfig);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const auth = getAuth(app);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const db = getFirestore(app);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const provider = new GoogleAuthProvider();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentUser = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let unsubscribeSnapshot = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let authMode = 'signin';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let entries = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let isViewMode = true;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let activeCategory = 'ALL';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let parsedImportBuffer = [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let currentDetailsEntryId = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== AUTHENTICATION LOGIC ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function clearAuthMessages() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('authErrorBox').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('authSuccessBox').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function showAuthError(msg) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById('authErrorBox');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box.textContent = msg;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function showAuthSuccess(msg) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById('authSuccessBox');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box.textContent = msg;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.switchAuthTab = function(mode) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>authMode = mode;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearAuthMessages();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const signInBtn = document.getElementById('tabSignInBtn');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const signUpBtn = document.getElementById('tabSignUpBtn');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const nameWrap = document.getElementById('authNameWrapper');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const nameInput = document.getElementById('authFullName');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const submitBtn = document.getElementById('emailAuthSubmitBtn');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const forgotBtn = document.getElementById('forgotPasswordBtn');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (mode === 'signup') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>signUpBtn.className = 'py-1.5 text-xs font-extrabold rounded-lg bg-white text-slate-900 shadow-xs transition';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>signInBtn.className = 'py-1.5 text-xs font-extrabold rounded-lg text-slate-500 hover:text-slate-800 transition';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>nameWrap.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>nameInput.required = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>submitBtn.textContent = 'Create Account';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>forgotBtn.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>signInBtn.className = 'py-1.5 text-xs font-extrabold rounded-lg bg-white text-slate-900 shadow-xs transition';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>signUpBtn.className = 'py-1.5 text-xs font-extrabold rounded-lg text-slate-500 hover:text-slate-800 transition';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>nameWrap.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>nameInput.required = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>submitBtn.textContent = 'Sign In';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>forgotBtn.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.handleEmailAuth = async function(e) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearAuthMessages();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const email = document.getElementById('authEmailInput').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const password = document.getElementById('authPasswordInput').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const fullName = document.getElementById('authFullName').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const submitBtn = document.getElementById('emailAuthSubmitBtn');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>submitBtn.disabled = true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const originalText = submitBtn.textContent;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>submitBtn.textContent = authMode === 'signup' ? 'Creating Account...' : 'Signing In...';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (authMode === 'signup') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const cred = await createUserWithEmailAndPassword(auth, email, password);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (fullName) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>await updateProfile(cred.user, { displayName: fullName });</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>await signInWithEmailAndPassword(auth, email, password);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let friendlyMsg = err.message;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (err.code === 'auth/email-already-in-use') friendlyMsg = 'This email is already registered. Please switch to "Sign In".';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') friendlyMsg = 'Invalid email or password. Please check and try again.';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>else if (err.code === 'auth/weak-password') friendlyMsg = 'Password must be at least 6 characters long.';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>else if (err.code === 'auth/operation-not-allowed') friendlyMsg = 'Email/Password sign-in is not enabled in Firebase Console yet.';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showAuthError(friendlyMsg);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} finally {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>submitBtn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>submitBtn.textContent = originalText;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.handleForgotPassword = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearAuthMessages();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const email = document.getElementById('authEmailInput').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!email) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showAuthError('Please enter your email address first, then click "Forgot password?".');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await sendPasswordResetEmail(auth, email);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showAuthSuccess(`Password reset link sent to ${email}. Check your inbox (and spam folder).`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showAuthError('Could not send reset email: ' + err.message);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.loginWithGoogle = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearAuthMessages();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await signInWithPopup(auth, provider);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (err) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showAuthError("Google Login Error: " + err.message);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.logoutUser = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (unsubscribeSnapshot) unsubscribeSnapshot();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeDetailsModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>await signOut(auth);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function setSyncBadge(text, isError = false) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const el = document.getElementById('syncIndicator');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!el) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.textContent = text;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.className = isError</p>
+<p class="p1"><span class="Apple-converted-space">        </span>? 'text-[10px] font-bold px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200'</p>
+<p class="p1"><span class="Apple-converted-space">        </span>: 'text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function normalizeEntry(item) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (Array.isArray(item.accounts) &amp;&amp; item.accounts.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return item;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>id: item.id || ('pw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>title: item.title || 'Untitled',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>category: item.category || 'Other',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>accounts: [</p>
+<p class="p1"><span class="Apple-converted-space">          </span>{</p>
+<p class="p1"><span class="Apple-converted-space">            </span>label: 'Primary',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>username: item.username || '',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>password: item.password || ''</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>],</p>
+<p class="p1"><span class="Apple-converted-space">        </span>note: item.note || '',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>updatedAt: item.updatedAt || new Date().toISOString()</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function getLegacyLocalEntries() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const raw =</p>
+<p class="p1"><span class="Apple-converted-space">          </span>localStorage.getItem('sibendra_password_organizer_v4') ||</p>
+<p class="p1"><span class="Apple-converted-space">          </span>localStorage.getItem('sibendra_password_organizer_v3') ||</p>
+<p class="p1"><span class="Apple-converted-space">          </span>localStorage.getItem('sibendra_password_organizer_v2') ||</p>
+<p class="p1"><span class="Apple-converted-space">          </span>localStorage.getItem('sibendra_password_organizer_v1');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (raw) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const parsed = JSON.parse(raw);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (Array.isArray(parsed) &amp;&amp; parsed.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return parsed.map(normalizeEntry);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (e) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.error('Local fallback read error:', e);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function saveEntries() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!currentUser) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setSyncBadge("Saving...");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const userDocRef = doc(db, "users", currentUser.uid);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await setDoc(userDocRef, {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>email: currentUser.email,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>passwordEntries: entries,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>passwordsUpdatedAt: new Date().toISOString()</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}, { merge: true });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setSyncBadge("Synced ✓");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (e) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>console.error("Cloud save error:", e);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setSyncBadge("Save Failed!", true);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>onAuthStateChanged(auth, (user) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const authView = document.getElementById('authView');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const appView = document.getElementById('appView');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (user) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentUser = user;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('headerUserSubtitle').textContent = user.email || 'Synced across devices';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>entries = [];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>authView.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>appView.classList.remove('hidden');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const userDocRef = doc(db, "users", user.uid);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setSyncBadge("Loading...");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>unsubscribeSnapshot = onSnapshot(userDocRef, (snap) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (snap.exists() &amp;&amp; Array.isArray(snap.data().passwordEntries)) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>entries = snap.data().passwordEntries.map(normalizeEntry);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const localBackup = getLegacyLocalEntries();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (localBackup.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>entries = localBackup;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>entries = [];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>setSyncBadge("Synced ✓");</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderVault();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (currentDetailsEntryId &amp;&amp; !document.getElementById('detailsModal').classList.contains('hidden')) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (entries.some(x =&gt; x.id === currentDetailsEntryId)) {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>openDetailsModal(currentDetailsEntryId);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>closeDetailsModal();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}, (error) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>console.error(error);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>setSyncBadge("Sync Error", true);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentUser = null;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>entries = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (unsubscribeSnapshot) unsubscribeSnapshot();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>appView.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>authView.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('authStatusMsg').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('authFormsContainer').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== UI HELPERS ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function escapeHtml(str) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return String(str || '').replace(/[&amp;&lt;&gt;"']/g, m =&gt; ({</p>
+<p class="p1"><span class="Apple-converted-space">        </span>'&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;', "'": '&amp;#39;'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}[m]));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function showToast(text) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const t = document.getElementById('toastMsg');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>t.textContent = text;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>t.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearTimeout(window._toastTimer);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window._toastTimer = setTimeout(() =&gt; t.classList.add('hidden'), 1800);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.copyText = async function(text, label = 'Copied') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await navigator.clipboard.writeText(text);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showToast(`${label} copied!`);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>showToast('Copy failed');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== TOP VIEW / HIDE MODE TOGGLE ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.toggleRevealMode = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>isViewMode = !isViewMode;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const btn = document.getElementById('globalViewBtn');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const icon = document.getElementById('globalViewIcon');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const label = document.getElementById('globalViewLabel');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (isViewMode) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.className = 'border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>icon.textContent = '👁';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>label.textContent = 'View';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.className = 'border border-slate-300 bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1 transition';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>icon.textContent = '🙈';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>label.textContent = 'Hide';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (currentDetailsEntryId &amp;&amp; !document.getElementById('detailsModal').classList.contains('hidden')) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>openDetailsModal(currentDetailsEntryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.movePlatformOrder = function(id, dir) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const visible = getFilteredEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const visIdx = visible.findIndex(x =&gt; x.id === id);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (visIdx === -1) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const targetVisIdx = visIdx + dir;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (targetVisIdx &lt; 0 || targetVisIdx &gt;= visible.length) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const idxA = entries.findIndex(x =&gt; x.id === id);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const idxB = entries.findIndex(x =&gt; x.id === visible[targetVisIdx].id);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (idxA === -1 || idxB === -1) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const temp = entries[idxA];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>entries[idxA] = entries[idxB];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>entries[idxB] = temp;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.setCategoryFilter = function(cat) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>activeCategory = cat;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.querySelectorAll('.cat-pill').forEach(btn =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const isAct = btn.dataset.cat === cat;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.className = isAct</p>
+<p class="p1"><span class="Apple-converted-space">          </span>? 'cat-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shrink-0'</p>
+<p class="p1"><span class="Apple-converted-space">          </span>: 'cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.clearSearch = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('searchInput').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function getFilteredEntries() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const q = document.getElementById('searchInput').value.trim().toLowerCase();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>return entries.filter(item =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (activeCategory !== 'ALL' &amp;&amp; item.category !== activeCategory) return false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (q) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const accText = item.accounts.map(a =&gt; `${a.label || ''} ${a.username || ''}`).join(' ');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const hay = `${item.title} ${item.category} ${accText} ${item.note || ''}`.toLowerCase();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!hay.includes(q)) return false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return true;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function getCategoryBadgeClass(cat) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const map = {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Banking: 'bg-emerald-50 text-emerald-700 border-emerald-200',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Social: 'bg-blue-50 text-blue-700 border-blue-200',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Work: 'bg-indigo-50 text-indigo-700 border-indigo-200',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Email: 'bg-amber-50 text-amber-700 border-amber-200',</p>
+<p class="p1"><span class="Apple-converted-space">        </span>Share: 'bg-purple-50 text-purple-700 border-purple-200'</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return map[cat] || 'bg-slate-100 text-slate-700 border-slate-200';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== RENDER COMPACT HOME CARDS ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.renderVault = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const totalAccounts = entries.reduce((sum, item) =&gt; sum + (item.accounts?.length || 0), 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('statTotalCount').textContent = `${entries.length} ${entries.length === 1 ? 'Platform' : 'Platforms'}`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('statAccountCount').textContent = `${totalAccounts} ${totalAccounts === 1 ? 'Account' : 'Accounts'}`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const list = getFilteredEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const grid = document.getElementById('vaultGrid');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (list.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grid.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="col-span-full bg-white border border-slate-200 rounded-2xl p-8 text-center space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-2xl"&gt;🔐&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-sm font-extrabold text-slate-800"&gt;No passwords found&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-xs text-slate-500"&gt;Click "+ Add Password" or "📥 Import" above to get started.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>grid.innerHTML = list.map((item, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const badgeCls = getCategoryBadgeClass(item.category);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const accounts = item.accounts || [];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div onclick="openDetailsModal('${item.id}')" class="cursor-pointer bg-white border border-slate-200 hover:border-slate-400 active:scale-[0.99] rounded-2xl p-3.5 shadow-xs flex flex-col justify-between transition group"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex items-start justify-between gap-1.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h3 class="text-sm font-extrabold text-slate-900 group-hover:text-blue-600 transition truncate"&gt;${escapeHtml(item.title)}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button type="button" ${idx === 0 ? 'disabled' : ''} onclick="movePlatformOrder('${item.id}', -1)" class="px-1 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-25" title="Move Left"&gt;◀&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button type="button" ${idx === list.length - 1 ? 'disabled' : ''} onclick="movePlatformOrder('${item.id}', 1)" class="px-1 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-25" title="Move Right"&gt;▶&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex items-center gap-1.5 mt-2 flex-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="text-[10px] font-bold px-1.5 py-0.5 rounded border ${badgeCls}"&gt;${escapeHtml(item.category)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>${accounts.length} ${accounts.length === 1 ? 'Account' : 'Accounts'}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}).join('');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== PLATFORM DETAILS MODAL ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.openDetailsModal = function(id) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const item = entries.find(x =&gt; x.id === id);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!item) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>currentDetailsEntryId = id;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('detailsModalTitle').textContent = item.title;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const catEl = document.getElementById('detailsModalCategory');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>catEl.textContent = item.category;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>catEl.className = `text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${getCategoryBadgeClass(item.category)}`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('detailsModalEditPlatformBtn').onclick = () =&gt; openEditPlatformModal(id);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('detailsModalAddAccBtn').onclick = () =&gt; openSingleAccountModal(id, -1);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const accounts = item.accounts || [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const accContainer = document.getElementById('detailsModalAccounts');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>accContainer.innerHTML = accounts.map((acc, idx) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const displayUser = isViewMode ? escapeHtml(acc.username) : '••••••••••••';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const displayPass = isViewMode ? escapeHtml(acc.password) : '••••••••••••';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>return `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex items-center justify-between gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span class="text-[11px] font-extrabold text-slate-700 truncate"&gt;${escapeHtml(acc.label || `Account ${idx + 1}`)}&lt;/span&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex items-center gap-1 shrink-0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>${accounts.length &gt; 1 ? `</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button type="button" ${idx === 0 ? 'disabled' : ''} onclick="moveAccountInsidePlatform('${item.id}', ${idx}, -1)" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30" title="Move Up"&gt;▲&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button type="button" ${idx === accounts.length - 1 ? 'disabled' : ''} onclick="moveAccountInsidePlatform('${item.id}', ${idx}, 1)" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 disabled:opacity-30" title="Move Down"&gt;▼&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>` : ''}</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button type="button" onclick="openSingleAccountModal('${item.id}', ${idx})" class="px-2 py-0.5 rounded text-[11px] font-bold bg-white border border-slate-200 text-blue-600 hover:bg-blue-50" title="Edit only this account"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>✎ Edit</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="min-w-0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="text-[9px] uppercase font-bold text-slate-400"&gt;Username / ID&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="text-xs font-bold text-slate-900 truncate"&gt;${displayUser}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="copyText(${JSON.stringify(acc.username)}, 'Username')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Copy</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="bg-white border border-slate-200/80 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="min-w-0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="text-[9px] uppercase font-bold text-slate-400"&gt;Password&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;div class="text-xs font-bold mono text-slate-900 break-all"&gt;${displayPass}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="copyText(${JSON.stringify(acc.password)}, 'Password')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Copy</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`}).join('');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const noteBox = document.getElementById('detailsModalNoteBox');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (item.note) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>noteBox.innerHTML = `&lt;span class="font-bold"&gt;Note:&lt;/span&gt; ${escapeHtml(item.note)}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>noteBox.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>noteBox.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('detailsModal').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.closeDetailsModal = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('detailsModal').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>currentDetailsEntryId = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.moveAccountInsidePlatform = function(entryId, accIdx, dir) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const item = entries.find(x =&gt; x.id === entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!item || !Array.isArray(item.accounts)) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const targetIdx = accIdx + dir;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (targetIdx &lt; 0 || targetIdx &gt;= item.accounts.length) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const temp = item.accounts[accIdx];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.accounts[accIdx] = item.accounts[targetIdx];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.accounts[targetIdx] = temp;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.updatedAt = new Date().toISOString();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>openDetailsModal(entryId);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== SINGLE ACCOUNT ADD / EDIT MODAL ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.openSingleAccountModal = function(entryId, accIdx) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const item = entries.find(x =&gt; x.id === entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!item) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('singleAccEntryId').value = entryId;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('singleAccIndex').value = accIdx;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (accIdx &gt;= 0 &amp;&amp; item.accounts[accIdx]) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const acc = item.accounts[accIdx];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('singleAccModalTitle').textContent = `Edit ${item.title} Account`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('singleAccLabel').value = acc.label || '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('singleAccUsername').value = acc.username || '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('singleAccPassword').value = acc.password || '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('deleteSingleAccBtn').classList.toggle('hidden', item.accounts.length &lt;= 1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('singleAccModalTitle').textContent = `Add Account to ${item.title}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('singleAccLabel').value = `Account ${item.accounts.length + 1}`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('singleAccUsername').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('singleAccPassword').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('deleteSingleAccBtn').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('singleAccountModal').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setTimeout(() =&gt; document.getElementById('singleAccUsername').focus(), 50);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.closeSingleAccountModal = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('singleAccountModal').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.saveSingleAccount = function(e) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const entryId = document.getElementById('singleAccEntryId').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const accIdx = parseInt(document.getElementById('singleAccIndex').value, 10);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const label = document.getElementById('singleAccLabel').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const username = document.getElementById('singleAccUsername').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const password = document.getElementById('singleAccPassword').value;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const item = entries.find(x =&gt; x.id === entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!item || !username || !password) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (accIdx &gt;= 0 &amp;&amp; item.accounts[accIdx]) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.accounts[accIdx] = {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>label: label || `Account ${accIdx + 1}`,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>username,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>password</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>item.accounts.push({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>label: label || `Account ${item.accounts.length + 1}`,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>username,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>password</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.updatedAt = new Date().toISOString();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeSingleAccountModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>openDetailsModal(entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showToast('Account saved!');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.deleteSingleAccount = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const entryId = document.getElementById('singleAccEntryId').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const accIdx = parseInt(document.getElementById('singleAccIndex').value, 10);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const item = entries.find(x =&gt; x.id === entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!item || item.accounts.length &lt;= 1) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!confirm('Delete this specific account?')) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.accounts.splice(accIdx, 1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.updatedAt = new Date().toISOString();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeSingleAccountModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>openDetailsModal(entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showToast('Account removed');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== EDIT PLATFORM INFO MODAL ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.openEditPlatformModal = function(entryId) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const item = entries.find(x =&gt; x.id === entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!item) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('editPlatformId').value = item.id;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('editPlatformTitle').value = item.title;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('editPlatformCategory').value = item.category || 'Other';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('editPlatformNote').value = item.note || '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('editPlatformModal').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.closeEditPlatformModal = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('editPlatformModal').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.savePlatformInfo = function(e) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const entryId = document.getElementById('editPlatformId').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const item = entries.find(x =&gt; x.id === entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!item) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.title = document.getElementById('editPlatformTitle').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.category = document.getElementById('editPlatformCategory').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.note = document.getElementById('editPlatformNote').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>item.updatedAt = new Date().toISOString();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeEditPlatformModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>openDetailsModal(entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showToast('Platform updated!');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.deleteEntirePlatform = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const entryId = document.getElementById('editPlatformId').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!confirm('Delete this entire platform and all its saved accounts?')) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>entries = entries.filter(x =&gt; x.id !== entryId);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeEditPlatformModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeDetailsModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showToast('Deleted');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== ADD NEW PLATFORM MODAL ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.generateStrongStr = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&amp;*?';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const arr = new Uint32Array(14);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>crypto.getRandomValues(arr);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let pwd = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; arr.length; i++) pwd += chars[arr[i] % chars.length];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return pwd;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addAccountRowToNewForm = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const container = document.getElementById('newFormAccountsContainer');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const idx = container.children.length + 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const row = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>row.className = 'account-form-row bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2 relative';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>row.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center justify-between gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" class="acc-label-input bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-slate-700 w-36 focus:outline-none focus:border-slate-900" placeholder="Label (e.g. Personal)" value="${idx &gt; 1 ? `Account ${idx}` : ''}" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="flex items-center gap-1.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="this.closest('.account-form-row').querySelector('.acc-pass-input').value = generateStrongStr()" class="text-[10px] font-bold text-blue-600 hover:underline"&gt;⚡ Generate&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button type="button" onclick="removeAccountRowFromNewForm(this)" class="remove-acc-btn text-xs font-bold text-rose-500 hover:text-rose-700 px-1" title="Remove"&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="grid grid-cols-1 sm:grid-cols-2 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" required class="acc-user-input w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" placeholder="Username / Email / ID *" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="text" required class="acc-pass-input w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold mono text-slate-900 focus:outline-none focus:border-slate-900" placeholder="Password / PIN *" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.appendChild(row);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const hideRemove = container.children.length &lt;= 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.querySelectorAll('.remove-acc-btn').forEach(b =&gt; b.classList.toggle('hidden', hideRemove));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.removeAccountRowFromNewForm = function(btn) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const container = document.getElementById('newFormAccountsContainer');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (container.children.length &lt;= 1) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>btn.closest('.account-form-row').remove();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const hideRemove = container.children.length &lt;= 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.querySelectorAll('.remove-acc-btn').forEach(b =&gt; b.classList.toggle('hidden', hideRemove));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.openNewPlatformModal = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('newTitle').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('newCategory').value = activeCategory !== 'ALL' ? activeCategory : 'Banking';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('newNote').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const container = document.getElementById('newFormAccountsContainer');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>container.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>addAccountRowToNewForm();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('newPlatformModal').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>setTimeout(() =&gt; document.getElementById('newTitle').focus(), 50);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.closeNewPlatformModal = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('newPlatformModal').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.saveNewPlatform = function(e) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>e.preventDefault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const title = document.getElementById('newTitle').value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const category = document.getElementById('newCategory').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const note = document.getElementById('newNote').value.trim();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const rows = Array.from(document.querySelectorAll('#newFormAccountsContainer .account-form-row'));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const accounts = rows.map((row, idx) =&gt; ({</p>
+<p class="p1"><span class="Apple-converted-space">        </span>label: row.querySelector('.acc-label-input').value.trim() || `Account ${idx + 1}`,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>username: row.querySelector('.acc-user-input').value.trim(),</p>
+<p class="p1"><span class="Apple-converted-space">        </span>password: row.querySelector('.acc-pass-input').value</p>
+<p class="p1"><span class="Apple-converted-space">      </span>})).filter(a =&gt; a.username &amp;&amp; a.password);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!title || accounts.length === 0) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const existing = entries.find(x =&gt; x.title.toLowerCase() === title.toLowerCase() &amp;&amp; x.category === category);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (existing) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>existing.accounts.push(...accounts);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (note) existing.note = existing.note ? `${existing.note} | ${note}` : note;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>existing.updatedAt = new Date().toISOString();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>entries.unshift({</p>
+<p class="p1"><span class="Apple-converted-space">          </span>id: 'pw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),</p>
+<p class="p1"><span class="Apple-converted-space">          </span>title, category, accounts, note,</p>
+<p class="p1"><span class="Apple-converted-space">          </span>updatedAt: new Date().toISOString()</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeNewPlatformModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showToast('Saved!');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ==================== MULTI-SOURCE IMPORT HUB ====================</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.openImportHubModal = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('notesRawInput').value = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('importPreviewBox').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>parsedImportBuffer = [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>switchImportSource('notes');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('importHubModal').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.closeImportHubModal = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('importHubModal').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.switchImportSource = function(src) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const tabs = { notes: 'impTabNotes', csv: 'impTabCsv', json: 'impTabJson' };</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const panels = { notes: 'impPanelNotes', csv: 'impPanelCsv', json: 'impPanelJson' };</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>Object.keys(tabs).forEach(k =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const active = k === src;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById(tabs[k]).className = active</p>
+<p class="p1"><span class="Apple-converted-space">          </span>? 'py-2 px-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-xs transition'</p>
+<p class="p1"><span class="Apple-converted-space">          </span>: 'py-2 px-2 rounded-lg text-xs font-bold text-slate-500 hover:text-slate-800 transition';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById(panels[k]).classList.toggle('hidden', !active);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function guessCategoryFromTitle(title) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const t = title.toLowerCase();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (/bank|esewa|khalti|ime|connectips|nabil|nic|global|siddhartha|sanima|prabhu|fonepay|atm|pin/.test(t)) return 'Banking';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (/facebook|fb|insta|instagram|tiktok|twitter|x\.com|linkedin|snap|viber|whatsapp|discord/.test(t)) return 'Social';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (/gmail|yahoo|outlook|hotmail|icloud|mail/.test(t)) return 'Email';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (/csc|office|github|cloudflare|firebase|cpanel|zoom|slack|work|admin|university|laurier|sait/.test(t)) return 'Work';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (/share|meroshare|tms|cdsc|broker|nepse|ipo|demat/.test(t)) return 'Share';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return 'Other';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function upsertImportedAccounts(itemsList, forcedCategory = 'Auto') {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>itemsList.forEach(item =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const cleanTitle = (item.title || 'Imported').trim();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const cat = forcedCategory === 'Auto' ? guessCategoryFromTitle(cleanTitle) : forcedCategory;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const existing = entries.find(x =&gt; x.title.toLowerCase() === cleanTitle.toLowerCase() &amp;&amp; x.category === cat);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (existing) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const dup = existing.accounts.some(a =&gt; a.username === item.username &amp;&amp; a.password === item.password);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!dup) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>existing.accounts.push({</p>
+<p class="p1"><span class="Apple-converted-space">              </span>label: `Account ${existing.accounts.length + 1}`,</p>
+<p class="p1"><span class="Apple-converted-space">              </span>username: item.username,</p>
+<p class="p1"><span class="Apple-converted-space">              </span>password: item.password</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>existing.updatedAt = new Date().toISOString();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>entries.unshift({</p>
+<p class="p1"><span class="Apple-converted-space">            </span>id: 'pw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>title: cleanTitle,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>category: cat,</p>
+<p class="p1"><span class="Apple-converted-space">            </span>accounts: [</p>
+<p class="p1"><span class="Apple-converted-space">              </span>{</p>
+<p class="p1"><span class="Apple-converted-space">                </span>label: 'Primary',</p>
+<p class="p1"><span class="Apple-converted-space">                </span>username: item.username,</p>
+<p class="p1"><span class="Apple-converted-space">                </span>password: item.password</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>],</p>
+<p class="p1"><span class="Apple-converted-space">            </span>note: item.note || '',</p>
+<p class="p1"><span class="Apple-converted-space">            </span>updatedAt: new Date().toISOString()</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function parseAppleNotesText(rawText) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const lines = rawText.split(/\r?\n/).map(l =&gt; l.trim()).filter(Boolean);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const results = [];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; lines.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const line = lines[i];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const sepMatch = line.match(/^([^:\-|/]+?)\s*[:\-|/]\s*([^\s:|/]+)\s*[:\-|/]\s*(.+)$/);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (sepMatch) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>results.push({</p>
+<p class="p1"><span class="Apple-converted-space">            </span>title: sepMatch[1].trim(),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>username: sepMatch[2].trim(),</p>
+<p class="p1"><span class="Apple-converted-space">            </span>password: sepMatch[3].trim()</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">          </span>continue;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (i + 2 &lt; lines.length) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const l1 = lines[i];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const l2 = lines[i + 1];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const l3 = lines[i + 2];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const isUserLine = /^(user|username|email|id|login|phone|mobile)\s*[:\-]/i.test(l2) || l2.includes('@') || /^\+?\d{7,15}$/.test(l2);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const isPassLine = /^(pass|password|pwd|pin|code)\s*[:\-]/i.test(l3);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (isUserLine &amp;&amp; isPassLine) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>results.push({</p>
+<p class="p1"><span class="Apple-converted-space">              </span>title: l1.replace(/[:\-]+$/, '').trim(),</p>
+<p class="p1"><span class="Apple-converted-space">              </span>username: l2.replace(/^(user|username|email|id|login|phone|mobile)\s*[:\-]\s*/i, '').trim(),</p>
+<p class="p1"><span class="Apple-converted-space">              </span>password: l3.replace(/^(pass|password|pwd|pin|code)\s*[:\-]\s*/i, '').trim()</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>i += 2;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>continue;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return results;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.previewNotesImport = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const raw = document.getElementById('notesRawInput').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>parsedImportBuffer = parseAppleNotesText(raw);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById('importPreviewBox');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const list = document.getElementById('importPreviewList');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('importDetectedCount').textContent = parsedImportBuffer.length;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (parsedImportBuffer.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>box.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>box.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>list.innerHTML = parsedImportBuffer.map(item =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="font-bold text-slate-900 truncate"&gt;${escapeHtml(item.title)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-slate-500 truncate"&gt;${escapeHtml(item.username)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="mono font-bold text-slate-700 shrink-0"&gt;••••••&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`).join('');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.confirmNotesImport = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (parsedImportBuffer.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>alert('No valid lines detected. Use format: Platform - username : password');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const chosenCat = document.getElementById('importDefaultCategory').value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>upsertImportedAccounts(parsedImportBuffer, chosenCat);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>closeImportHubModal();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showToast(`Imported ${parsedImportBuffer.length} accounts!`);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function parseCSVLine(line) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const out = [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let cur = '', inQuotes = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; line.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ch = line[i];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (ch === '"') {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (inQuotes &amp;&amp; line[i + 1] === '"') { cur += '"'; i++; }</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else inQuotes = !inQuotes;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (ch === ',' &amp;&amp; !inQuotes) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>out.push(cur); cur = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>cur += ch;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>out.push(cur);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return out.map(s =&gt; s.trim());</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.handleCSVFileUpload = function(e) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const file = e.target.files[0];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!file) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const reader = new FileReader();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reader.onload = ev =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const lines = ev.target.result.split(/\r?\n/).filter(l =&gt; l.trim());</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (lines.length &lt; 2) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>alert('CSV file appears empty.');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const headers = parseCSVLine(lines[0]).map(h =&gt; h.toLowerCase());</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const nameIdx = headers.findIndex(h =&gt; h === 'name' || h === 'title' || h === 'website');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const urlIdx = headers.findIndex(h =&gt; h === 'url' || h === 'login_uri' || h === 'origin');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const userIdx = headers.findIndex(h =&gt; h.includes('user') || h.includes('login') || h === 'email');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const passIdx = headers.findIndex(h =&gt; h.includes('pass'));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const noteIdx = headers.findIndex(h =&gt; h.includes('note'));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (userIdx === -1 || passIdx === -1) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>alert('Could not find Username and Password columns in this CSV.');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const imported = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 1; i &lt; lines.length; i++) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const cols = parseCSVLine(lines[i]);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const username = cols[userIdx] || '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const password = cols[passIdx] || '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!username || !password) continue;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>let title = (nameIdx !== -1 &amp;&amp; cols[nameIdx]) ? cols[nameIdx] : '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!title &amp;&amp; urlIdx !== -1 &amp;&amp; cols[urlIdx]) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>title = new URL(cols[urlIdx]).hostname.replace(/^www\./, '');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>} catch {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>title = cols[urlIdx];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (!title) title = 'Imported Account';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const note = (noteIdx !== -1 &amp;&amp; cols[noteIdx]) ? cols[noteIdx] : '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>imported.push({ title, username, password, note });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (imported.length === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>alert('No valid accounts found in CSV.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>upsertImportedAccounts(imported, 'Auto');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>closeImportHubModal();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">          </span>showToast(`Imported ${imported.length} accounts from CSV!`);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>e.target.value = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reader.readAsText(file);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.handleJSONFileUpload = function(e) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const file = e.target.files[0];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!file) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const reader = new FileReader();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reader.onload = ev =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const parsed = JSON.parse(ev.target.result);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (Array.isArray(parsed)) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>entries = parsed.map(normalizeEntry);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>saveEntries();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>closeImportHubModal();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>renderVault();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>showToast('Backup restored!');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>alert('Invalid backup JSON file.');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>alert('Invalid JSON file.');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>e.target.value = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>reader.readAsText(file);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.exportBackupJSON = function() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const url = URL.createObjectURL(blob);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const a = document.createElement('a');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>a.href = url;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>a.download = `Passwords_Backup_${new Date().toISOString().slice(0, 10)}.json`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>a.click();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>URL.revokeObjectURL(url);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
