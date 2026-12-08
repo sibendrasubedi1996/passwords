@@ -114,6 +114,11 @@
             <span id="globalViewIcon">👁</span> <span id="globalViewLabel">View</span>
           </button>
 
+          <!-- Merge Platforms Button -->
+          <button type="button" onclick="openMergeModal()" class="border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1" title="Merge two platforms into one tile">
+            ⇄ Merge
+          </button>
+
           <button type="button" onclick="openImportHubModal()" class="border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
             📥 Import
           </button>
@@ -149,8 +154,8 @@
         </button>
       </section>
 
-      <!-- Category Pills & Search Bar -->
-      <section class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm">
+      <!-- Category Pills, Sort & Search Bar -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm space-y-2">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="categoryFilterBar">
             <button type="button" onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white shrink-0">All</button>
@@ -162,9 +167,21 @@
             <button type="button" onclick="setCategoryFilter('Other')" data-cat="Other" class="cat-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 shrink-0">Other</button>
           </div>
 
-          <div class="relative flex-1 min-w-[180px] sm:max-w-xs">
-            <input type="text" id="searchInput" oninput="renderVault()" placeholder="Search platform, ID, note..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 pr-7 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900" />
-            <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+          <div class="flex items-center gap-1.5 flex-1 sm:flex-initial justify-end w-full sm:w-auto">
+            <!-- Sort Dropdown -->
+            <select id="sortSelect" onchange="setSortMode(this.value)" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-slate-900 shrink-0" title="Sort Platforms">
+              <option value="custom">Sort: Custom</option>
+              <option value="alpha_asc">A → Z</option>
+              <option value="alpha_desc">Z → A</option>
+              <option value="accounts_desc">Most Accounts</option>
+              <option value="recent">Recently Updated</option>
+            </select>
+
+            <!-- Search Input -->
+            <div class="relative flex-1 sm:w-48">
+              <input type="text" id="searchInput" oninput="renderVault()" placeholder="Search platform, ID..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 pr-7 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900" />
+              <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1.5 text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
+            </div>
           </div>
         </div>
       </section>
@@ -194,10 +211,15 @@
 
       <div id="detailsModalNoteBox" class="hidden text-xs text-slate-700 bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 break-words"></div>
 
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-        <button type="button" id="detailsModalAddAccBtn" class="text-xs font-bold text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-200">
-          + Add Account
-        </button>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="detailsModalAddAccBtn" class="text-xs font-bold text-blue-600 hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-200">
+            + Add Account
+          </button>
+          <button type="button" id="detailsModalMergeBtn" class="text-xs font-bold text-purple-600 hover:bg-purple-50 px-2.5 py-1.5 rounded-lg border border-purple-200">
+            ⇄ Merge
+          </button>
+        </div>
         <button type="button" onclick="closeDetailsModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800">
           Done
         </button>
@@ -345,7 +367,39 @@
     </div>
   </div>
 
-  <!-- ==================== 6. MULTI-SOURCE IMPORT HUB MODAL ==================== -->
+  <!-- ==================== 6. MERGE TWO PLATFORMS MODAL ==================== -->
+  <div id="mergePlatformsModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-4 sm:p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Merge Two Platforms</h3>
+          <p class="text-[11px] text-slate-500">Combine accounts from two tiles into one single tile</p>
+        </div>
+        <button type="button" onclick="closeMergeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <form onsubmit="executePlatformMerge(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">1. Keep This Main Tile (Target)</label>
+          <select id="mergeTargetSelect" onchange="updateMergePreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-slate-900"></select>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">2. Merge Accounts From (Will be combined & removed)</label>
+          <select id="mergeSourceSelect" onchange="updateMergePreview()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-slate-900"></select>
+        </div>
+
+        <div id="mergePreviewBox" class="bg-purple-50 border border-purple-200 rounded-xl p-2.5 text-[11px] text-purple-900"></div>
+
+        <div class="flex items-center justify-end pt-2 border-t border-slate-100 gap-2">
+          <button type="button" onclick="closeMergeModal()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">Cancel</button>
+          <button type="submit" id="confirmMergeBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white hover:bg-purple-700">⇄ Merge Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 7. MULTI-SOURCE IMPORT HUB MODAL ==================== -->
   <div id="importHubModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-5 space-y-3 shadow-xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -480,6 +534,7 @@
     let entries = [];
     let isViewMode = true;
     let activeCategory = 'ALL';
+    let sortMode = 'custom';
     let parsedImportBuffer = [];
     let currentDetailsEntryId = null;
 
@@ -765,8 +820,15 @@
       }
     };
 
+    // ==================== SORTING & FILTERING ====================
+    window.setSortMode = function(mode) {
+      sortMode = mode;
+      renderVault();
+    };
+
     window.movePlatformOrder = function(id, dir) {
-      const visible = getFilteredEntries();
+      if (sortMode !== 'custom') return;
+      const visible = getFilteredAndSortedEntries();
       const visIdx = visible.findIndex(x => x.id === id);
       if (visIdx === -1) return;
       const targetVisIdx = visIdx + dir;
@@ -800,11 +862,11 @@
       renderVault();
     };
 
-    function getFilteredEntries() {
+    function getFilteredAndSortedEntries() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
 
-      return entries.filter(item => {
+      const filtered = entries.filter(item => {
         if (activeCategory !== 'ALL' && item.category !== activeCategory) return false;
         if (q) {
           const accText = item.accounts.map(a => `${a.label || ''} ${a.username || ''}`).join(' ');
@@ -813,6 +875,20 @@
         }
         return true;
       });
+
+      if (sortMode === 'custom') return filtered;
+
+      const copy = [...filtered];
+      if (sortMode === 'alpha_asc') {
+        copy.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
+      } else if (sortMode === 'alpha_desc') {
+        copy.sort((a, b) => b.title.localeCompare(a.title, undefined, { sensitivity: 'base' }));
+      } else if (sortMode === 'accounts_desc') {
+        copy.sort((a, b) => (b.accounts?.length || 0) - (a.accounts?.length || 0));
+      } else if (sortMode === 'recent') {
+        copy.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+      }
+      return copy;
     }
 
     function getCategoryBadgeClass(cat) {
@@ -832,7 +908,7 @@
       document.getElementById('statTotalCount').textContent = `${entries.length} ${entries.length === 1 ? 'Platform' : 'Platforms'}`;
       document.getElementById('statAccountCount').textContent = `${totalAccounts} ${totalAccounts === 1 ? 'Account' : 'Accounts'}`;
 
-      const list = getFilteredEntries();
+      const list = getFilteredAndSortedEntries();
       const grid = document.getElementById('vaultGrid');
 
       if (list.length === 0) {
@@ -849,14 +925,18 @@
         const badgeCls = getCategoryBadgeClass(item.category);
         const accounts = item.accounts || [];
 
+        const reorderControls = sortMode === 'custom' ? `
+          <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
+            <button type="button" ${idx === 0 ? 'disabled' : ''} onclick="movePlatformOrder('${item.id}', -1)" class="px-1 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-25" title="Move Left">◀</button>
+            <button type="button" ${idx === list.length - 1 ? 'disabled' : ''} onclick="movePlatformOrder('${item.id}', 1)" class="px-1 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-25" title="Move Right">▶</button>
+          </div>
+        ` : '';
+
         return `
         <div onclick="openDetailsModal('${item.id}')" class="cursor-pointer bg-white border border-slate-200 hover:border-slate-400 active:scale-[0.99] rounded-2xl p-3.5 shadow-xs flex flex-col justify-between transition group">
           <div class="flex items-start justify-between gap-1.5">
             <h3 class="text-sm font-extrabold text-slate-900 group-hover:text-blue-600 transition truncate">${escapeHtml(item.title)}</h3>
-            <div class="flex items-center gap-0.5 shrink-0" onclick="event.stopPropagation()">
-              <button type="button" ${idx === 0 ? 'disabled' : ''} onclick="movePlatformOrder('${item.id}', -1)" class="px-1 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-25" title="Move Left">◀</button>
-              <button type="button" ${idx === list.length - 1 ? 'disabled' : ''} onclick="movePlatformOrder('${item.id}', 1)" class="px-1 py-0.5 rounded text-[10px] font-bold text-slate-400 hover:text-slate-800 hover:bg-slate-100 disabled:opacity-25" title="Move Right">▶</button>
-            </div>
+            ${reorderControls}
           </div>
 
           <div class="flex items-center gap-1.5 mt-2 flex-wrap">
@@ -867,6 +947,100 @@
           </div>
         </div>`;
       }).join('');
+    };
+
+    // ==================== MERGE TWO PLATFORMS LOGIC ====================
+    window.openMergeModal = function(preselectedTargetId = null) {
+      if (entries.length < 2) {
+        alert('You need at least 2 saved platforms to merge.');
+        return;
+      }
+
+      const targetSel = document.getElementById('mergeTargetSelect');
+      const sourceSel = document.getElementById('mergeSourceSelect');
+
+      const optionsHtml = entries.map(item =>
+        `<option value="${item.id}">${escapeHtml(item.title)} (${item.category} • ${item.accounts.length} acc)</option>`
+      ).join('');
+
+      targetSel.innerHTML = optionsHtml;
+      sourceSel.innerHTML = optionsHtml;
+
+      if (preselectedTargetId && entries.some(x => x.id === preselectedTargetId)) {
+        targetSel.value = preselectedTargetId;
+      }
+
+      // Auto pick a different source entry by default
+      const otherEntry = entries.find(x => x.id !== targetSel.value);
+      if (otherEntry) {
+        sourceSel.value = otherEntry.id;
+      }
+
+      updateMergePreview();
+      document.getElementById('mergePlatformsModal').classList.remove('hidden');
+    };
+
+    window.closeMergeModal = function() {
+      document.getElementById('mergePlatformsModal').classList.add('hidden');
+    };
+
+    window.updateMergePreview = function() {
+      const targetId = document.getElementById('mergeTargetSelect').value;
+      const sourceId = document.getElementById('mergeSourceSelect').value;
+      const box = document.getElementById('mergePreviewBox');
+      const btn = document.getElementById('confirmMergeBtn');
+
+      if (targetId === sourceId) {
+        box.innerHTML = `<span class="font-bold text-rose-600">Please choose two different platforms to merge.</span>`;
+        btn.disabled = true;
+        btn.classList.add('opacity-50');
+        return;
+      }
+
+      const target = entries.find(x => x.id === targetId);
+      const source = entries.find(x => x.id === sourceId);
+      if (!target || !source) return;
+
+      btn.disabled = false;
+      btn.classList.remove('opacity-50');
+      const totalCombined = target.accounts.length + source.accounts.length;
+
+      box.innerHTML = `All <strong>${source.accounts.length}</strong> account(s) from <strong>${escapeHtml(source.title)}</strong> will be moved into <strong>${escapeHtml(target.title)}</strong> (Total: <strong>${totalCombined} accounts</strong>), and the separate <strong>${escapeHtml(source.title)}</strong> tile will be removed.`;
+    };
+
+    window.executePlatformMerge = function(e) {
+      e.preventDefault();
+      const targetId = document.getElementById('mergeTargetSelect').value;
+      const sourceId = document.getElementById('mergeSourceSelect').value;
+      if (!targetId || !sourceId || targetId === sourceId) return;
+
+      const target = entries.find(x => x.id === targetId);
+      const source = entries.find(x => x.id === sourceId);
+      if (!target || !source) return;
+
+      const movedAccounts = source.accounts.map((acc, i) => ({
+        label: acc.label && acc.label !== 'Primary'
+          ? acc.label
+          : `${source.title} (${i + 1})`,
+        username: acc.username,
+        password: acc.password,
+        code: acc.code || ''
+      }));
+
+      target.accounts.push(...movedAccounts);
+
+      if (source.note) {
+        target.note = target.note ? `${target.note} | ${source.note}` : source.note;
+      }
+      target.updatedAt = new Date().toISOString();
+
+      entries = entries.filter(x => x.id !== sourceId);
+
+      saveEntries();
+      closeMergeModal();
+      renderVault();
+      openDetailsModal(target.id);
+      showToast(`Merged into ${target.title}!`);
     };
 
     // ==================== PLATFORM DETAILS MODAL ====================
@@ -882,6 +1056,7 @@
 
       document.getElementById('detailsModalEditPlatformBtn').onclick = () => openEditPlatformModal(id);
       document.getElementById('detailsModalAddAccBtn').onclick = () => openSingleAccountModal(id, -1);
+      document.getElementById('detailsModalMergeBtn').onclick = () => openMergeModal(id);
 
       const accounts = item.accounts || [];
       const accContainer = document.getElementById('detailsModalAccounts');
@@ -1281,7 +1456,6 @@
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
 
-        // 4-part format: Title | Username | Password | Code
         const fourMatch = line.match(/^([^:\-|/]+?)\s*[:\-|/]\s*([^\s:|/]+)\s*[:\-|/]\s*([^\s:|/]+)\s*[:\-|/]\s*(.+)$/);
         if (fourMatch) {
           results.push({
@@ -1293,7 +1467,6 @@
           continue;
         }
 
-        // 3-part format: Title - Username : Password
         const sepMatch = line.match(/^([^:\-|/]+?)\s*[:\-|/]\s*([^\s:|/]+)\s*[:\-|/]\s*(.+)$/);
         if (sepMatch) {
           results.push({
