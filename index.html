@@ -243,8 +243,8 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Extra Notes / Transaction PIN <span class="text-slate-400 font-normal">(Optional)</span></label>
-          <textarea id="newNote" rows="2" placeholder="Txn PIN, 2FA hint, recovery note..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900"></textarea>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Extra Notes <span class="text-slate-400 font-normal">(Optional)</span></label>
+          <textarea id="newNote" rows="2" placeholder="2FA hint, recovery note..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900"></textarea>
         </div>
 
         <div class="flex items-center justify-end pt-2 border-t border-slate-100 gap-2">
@@ -274,15 +274,20 @@
 
         <div>
           <label class="block text-[11px] font-semibold text-slate-600 mb-1">Username / Email / ID *</label>
-          <input type="text" id="singleAccUsername" required placeholder="Enter username or email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
+          <input type="text" id="singleAccUsername" required placeholder="Enter username, email, or ID" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:border-slate-900" />
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-1">
-            <label class="block text-[11px] font-semibold text-slate-600">Password / PIN *</label>
+            <label class="block text-[11px] font-semibold text-slate-600">Password *</label>
             <button type="button" onclick="document.getElementById('singleAccPassword').value = generateStrongStr()" class="text-[11px] font-bold text-blue-600 hover:underline">⚡ Generate Strong</button>
           </div>
-          <input type="text" id="singleAccPassword" required placeholder="Enter password or PIN" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold mono text-slate-900 focus:outline-none focus:border-slate-900" />
+          <input type="text" id="singleAccPassword" required placeholder="Enter password" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold mono text-slate-900 focus:outline-none focus:border-slate-900" />
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Code / Transaction PIN <span class="text-slate-400 font-normal">(Optional)</span></label>
+          <input type="text" id="singleAccCode" placeholder="e.g. Txn PIN, MPIN, Security Code" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold mono text-slate-900 focus:outline-none focus:border-slate-900" />
         </div>
 
         <div class="flex items-center justify-between pt-2 border-t border-slate-100 gap-2">
@@ -325,7 +330,7 @@
         </div>
 
         <div>
-          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Extra Notes / Transaction PIN</label>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Extra Notes</label>
           <textarea id="editPlatformNote" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:border-slate-900"></textarea>
         </div>
 
@@ -369,7 +374,7 @@
           <div class="font-bold text-slate-800">Paste copied text from Apple Notes / Keep / Text:</div>
           <div class="mono text-[10px] text-slate-600">
             Facebook - sibendra39@gmail.com : MyPass123<br/>
-            Nabil Bank | 9851133312 | 458920<br/>
+            Nabil Bank | 9851133312 | MyPass123 | 4589<br/>
             Gmail: sibendra@csc.edu.np / Pass@2026
           </div>
         </div>
@@ -598,7 +603,15 @@
 
     function normalizeEntry(item) {
       if (Array.isArray(item.accounts) && item.accounts.length > 0) {
-        return item;
+        return {
+          ...item,
+          accounts: item.accounts.map(a => ({
+            label: a.label || 'Primary',
+            username: a.username || '',
+            password: a.password || '',
+            code: a.code || ''
+          }))
+        };
       }
       return {
         id: item.id || ('pw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
@@ -608,7 +621,8 @@
           {
             label: 'Primary',
             username: item.username || '',
-            password: item.password || ''
+            password: item.password || '',
+            code: item.code || ''
           }
         ],
         note: item.note || '',
@@ -875,6 +889,20 @@
       accContainer.innerHTML = accounts.map((acc, idx) => {
         const displayUser = isViewMode ? escapeHtml(acc.username) : '••••••••••••';
         const displayPass = isViewMode ? escapeHtml(acc.password) : '••••••••••••';
+        const hasCode = Boolean(acc.code && String(acc.code).trim() !== '');
+        const displayCode = isViewMode ? escapeHtml(acc.code) : '••••••';
+
+        const codeRowHtml = hasCode ? `
+          <div class="bg-white border border-amber-200/90 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[9px] uppercase font-bold text-amber-700">Code / PIN</div>
+              <div class="text-xs font-bold mono text-slate-900 break-all">${displayCode}</div>
+            </div>
+            <button type="button" onclick="copyText(${JSON.stringify(acc.code)}, 'Code / PIN')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900">
+              Copy
+            </button>
+          </div>
+        ` : '';
 
         return `
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
@@ -897,7 +925,7 @@
               <div class="text-[9px] uppercase font-bold text-slate-400">Username / ID</div>
               <div class="text-xs font-bold text-slate-900 truncate">${displayUser}</div>
             </div>
-            <button type="button" onclick="copyText(${JSON.stringify(acc.username)}, 'Username')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800">
+            <button type="button" onclick="copyText(${JSON.stringify(acc.username)}, 'Username / ID')" class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800">
               Copy
             </button>
           </div>
@@ -911,6 +939,8 @@
               Copy
             </button>
           </div>
+
+          ${codeRowHtml}
         </div>
       `}).join('');
 
@@ -959,12 +989,14 @@
         document.getElementById('singleAccLabel').value = acc.label || '';
         document.getElementById('singleAccUsername').value = acc.username || '';
         document.getElementById('singleAccPassword').value = acc.password || '';
+        document.getElementById('singleAccCode').value = acc.code || '';
         document.getElementById('deleteSingleAccBtn').classList.toggle('hidden', item.accounts.length <= 1);
       } else {
         document.getElementById('singleAccModalTitle').textContent = `Add Account to ${item.title}`;
         document.getElementById('singleAccLabel').value = `Account ${item.accounts.length + 1}`;
         document.getElementById('singleAccUsername').value = '';
         document.getElementById('singleAccPassword').value = '';
+        document.getElementById('singleAccCode').value = '';
         document.getElementById('deleteSingleAccBtn').classList.add('hidden');
       }
 
@@ -983,6 +1015,7 @@
       const label = document.getElementById('singleAccLabel').value.trim();
       const username = document.getElementById('singleAccUsername').value.trim();
       const password = document.getElementById('singleAccPassword').value;
+      const code = document.getElementById('singleAccCode').value.trim();
 
       const item = entries.find(x => x.id === entryId);
       if (!item || !username || !password) return;
@@ -991,13 +1024,15 @@
         item.accounts[accIdx] = {
           label: label || `Account ${accIdx + 1}`,
           username,
-          password
+          password,
+          code
         };
       } else {
         item.accounts.push({
           label: label || `Account ${item.accounts.length + 1}`,
           username,
-          password
+          password,
+          code
         });
       }
 
@@ -1097,7 +1132,10 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input type="text" required class="acc-user-input w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:border-slate-900" placeholder="Username / Email / ID *" />
-          <input type="text" required class="acc-pass-input w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold mono text-slate-900 focus:outline-none focus:border-slate-900" placeholder="Password / PIN *" />
+          <input type="text" required class="acc-pass-input w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold mono text-slate-900 focus:outline-none focus:border-slate-900" placeholder="Password *" />
+        </div>
+        <div>
+          <input type="text" class="acc-code-input w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-bold mono text-slate-900 focus:outline-none focus:border-slate-900" placeholder="Code / Txn PIN (Optional)" />
         </div>
       `;
       container.appendChild(row);
@@ -1138,7 +1176,8 @@
       const accounts = rows.map((row, idx) => ({
         label: row.querySelector('.acc-label-input').value.trim() || `Account ${idx + 1}`,
         username: row.querySelector('.acc-user-input').value.trim(),
-        password: row.querySelector('.acc-pass-input').value
+        password: row.querySelector('.acc-pass-input').value,
+        code: row.querySelector('.acc-code-input').value.trim()
       })).filter(a => a.username && a.password);
 
       if (!title || accounts.length === 0) return;
@@ -1210,7 +1249,8 @@
             existing.accounts.push({
               label: `Account ${existing.accounts.length + 1}`,
               username: item.username,
-              password: item.password
+              password: item.password,
+              code: item.code || ''
             });
             existing.updatedAt = new Date().toISOString();
           }
@@ -1223,7 +1263,8 @@
               {
                 label: 'Primary',
                 username: item.username,
-                password: item.password
+                password: item.password,
+                code: item.code || ''
               }
             ],
             note: item.note || '',
@@ -1240,12 +1281,26 @@
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
 
+        // 4-part format: Title | Username | Password | Code
+        const fourMatch = line.match(/^([^:\-|/]+?)\s*[:\-|/]\s*([^\s:|/]+)\s*[:\-|/]\s*([^\s:|/]+)\s*[:\-|/]\s*(.+)$/);
+        if (fourMatch) {
+          results.push({
+            title: fourMatch[1].trim(),
+            username: fourMatch[2].trim(),
+            password: fourMatch[3].trim(),
+            code: fourMatch[4].trim()
+          });
+          continue;
+        }
+
+        // 3-part format: Title - Username : Password
         const sepMatch = line.match(/^([^:\-|/]+?)\s*[:\-|/]\s*([^\s:|/]+)\s*[:\-|/]\s*(.+)$/);
         if (sepMatch) {
           results.push({
             title: sepMatch[1].trim(),
             username: sepMatch[2].trim(),
-            password: sepMatch[3].trim()
+            password: sepMatch[3].trim(),
+            code: ''
           });
           continue;
         }
@@ -1255,15 +1310,22 @@
           const l2 = lines[i + 1];
           const l3 = lines[i + 2];
           const isUserLine = /^(user|username|email|id|login|phone|mobile)\s*[:\-]/i.test(l2) || l2.includes('@') || /^\+?\d{7,15}$/.test(l2);
-          const isPassLine = /^(pass|password|pwd|pin|code)\s*[:\-]/i.test(l3);
+          const isPassLine = /^(pass|password|pwd)\s*[:\-]/i.test(l3);
 
           if (isUserLine && isPassLine) {
+            let codeVal = '';
+            if (i + 3 < lines.length && /^(code|pin|mpin|txn)\s*[:\-]/i.test(lines[i + 3])) {
+              codeVal = lines[i + 3].replace(/^(code|pin|mpin|txn)\s*[:\-]\s*/i, '').trim();
+              i += 3;
+            } else {
+              i += 2;
+            }
             results.push({
               title: l1.replace(/[:\-]+$/, '').trim(),
               username: l2.replace(/^(user|username|email|id|login|phone|mobile)\s*[:\-]\s*/i, '').trim(),
-              password: l3.replace(/^(pass|password|pwd|pin|code)\s*[:\-]\s*/i, '').trim()
+              password: l3.replace(/^(pass|password|pwd)\s*[:\-]\s*/i, '').trim(),
+              code: codeVal
             });
-            i += 2;
             continue;
           }
         }
@@ -1288,7 +1350,7 @@
         <div class="flex items-center justify-between gap-2 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
           <span class="font-bold text-slate-900 truncate">${escapeHtml(item.title)}</span>
           <span class="text-slate-500 truncate">${escapeHtml(item.username)}</span>
-          <span class="mono font-bold text-slate-700 shrink-0">••••••</span>
+          <span class="mono font-bold text-slate-700 shrink-0">${item.code ? 'Pass + Code' : '••••••'}</span>
         </div>
       `).join('');
     };
@@ -1339,6 +1401,7 @@
         const urlIdx = headers.findIndex(h => h === 'url' || h === 'login_uri' || h === 'origin');
         const userIdx = headers.findIndex(h => h.includes('user') || h.includes('login') || h === 'email');
         const passIdx = headers.findIndex(h => h.includes('pass'));
+        const codeIdx = headers.findIndex(h => h.includes('code') || h.includes('pin'));
         const noteIdx = headers.findIndex(h => h.includes('note'));
 
         if (userIdx === -1 || passIdx === -1) {
@@ -1362,8 +1425,9 @@
             }
           }
           if (!title) title = 'Imported Account';
+          const code = (codeIdx !== -1 && cols[codeIdx]) ? cols[codeIdx] : '';
           const note = (noteIdx !== -1 && cols[noteIdx]) ? cols[noteIdx] : '';
-          imported.push({ title, username, password, note });
+          imported.push({ title, username, password, code, note });
         }
 
         if (imported.length === 0) {
